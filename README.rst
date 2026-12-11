@@ -228,7 +228,7 @@ Note, to combine the coverage data from all the tox environments run:
 Release process
 ===============
 
-This project uses `bump2version <https://github.com/c4urself/bump2version>`_ to
+This project uses `bump-my-version <https://github.com/callowayproject/bump-my-version>`_ to
 manage version bumps across ``.bumpversion.cfg``, ``docs/conf.py``,
 ``setup.py`` and ``src/travis2docker/__init__.py``.
 
@@ -241,9 +241,9 @@ Requirements
 
       git config --global user.signingkey <YOUR_GPG_KEY_ID>
 
-* ``bump2version`` installed::
+* ``bump-my-version`` installed::
 
-      pip install bump2version
+      pip install bump-my-version
 
 Steps to release a new version
 ******************************
@@ -259,7 +259,7 @@ Steps to release a new version
 2. Bump the version. This creates a commit and a tag automatically
    (choose ``patch``, ``minor`` or ``major`` as needed)::
 
-       bump2version patch
+       bump-my-version bump patch
 
    This updates::
 
@@ -298,7 +298,7 @@ Troubleshooting
 ***************
 
 * **"tag already exists" / dirty working tree**: make sure ``git status`` is
-  clean and ``git pull origin main`` was run before ``bump2version``,
+  clean and ``git pull origin main`` was run before ``bump-my-version``,
   otherwise the bump commit/tag will be based on stale history.
 * **CI does not trigger a PyPI build**: check that the pushed tag is signed
   (``git tag -v vX.Y.Z`` should show a valid GPG signature) and that
