@@ -40,17 +40,17 @@ jobs:
             os: macos-latest
 
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v7
       with:
         fetch-depth: 0
-    - uses: actions/setup-python@v4
+    - uses: actions/setup-python@v7
       with:
         python-version: ${{ matrix.python }}
         architecture: x64
         cache: 'pip'
     - name: Cache pre-commit packages
       id: cache-pre-commit
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       with:
         path: ~/.cache/pre-commit
         key: ${{ runner.os }}-${{ runner.arch }}-py${{ matrix.python }}-pre-commit
