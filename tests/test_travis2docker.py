@@ -88,7 +88,7 @@ def test_main_deployv(tmp_path, monkeypatch):
     ]
     scripts = cli_main(return_result=True)
     assert len(scripts) == 1, "Scripts returned should be 1"
-    dkr_content = (pathlib.Path(scripts[0]) / "Dockerfile").read_text()
+    dkr_content = (pathlib.Path(scripts[0]) / "Dockerfile").read_text(encoding="utf-8")
     sha_short = subprocess.check_output(["git", "-C", repo, "rev-parse", "HEAD"]).decode("UTF-8")[:7]
     assert "FROM quay.io/vauxoo/myproject:myproject-16.0-%s" % sha_short in dkr_content
     assert "ENV BUILD_ENV1=TRUE" in dkr_content
@@ -120,11 +120,11 @@ def test_main_deployv_vscode(tmp_path, monkeypatch):
     scripts = cli_main(return_result=True)
     assert len(scripts) == 1, "Scripts returned should be 1"
     work_path = pathlib.Path(scripts[0])
-    dkr_content = (work_path / "Dockerfile").read_text()
+    dkr_content = (work_path / "Dockerfile").read_text(encoding="utf-8")
     assert "update.code.visualstudio.com" in dkr_content
     assert "/home/odoo/.vscode-server" in dkr_content
     assert "--install-extension ms-python.python" in dkr_content
-    devcontainer = json.loads((work_path / ".devcontainer.json").read_text())
+    devcontainer = json.loads((work_path / ".devcontainer.json").read_text(encoding="utf-8"))
     assert devcontainer["name"] == "myproject"
     assert devcontainer["remoteUser"] == "odoo"
     assert devcontainer["workspaceFolder"] == "/home/odoo/instance"
@@ -146,7 +146,7 @@ def test_main_deployv_without_vscode(tmp_path, monkeypatch):
     ]
     scripts = cli_main(return_result=True)
     work_path = pathlib.Path(scripts[0])
-    dkr_content = (work_path / "Dockerfile").read_text()
+    dkr_content = (work_path / "Dockerfile").read_text(encoding="utf-8")
     assert ".vscode-server" not in dkr_content
     assert not (work_path / ".devcontainer.json").exists()
 
@@ -165,7 +165,7 @@ def test_main_docker_image_parameter(tmp_path, monkeypatch):
     ]
     scripts = cli_main(return_result=True)
     assert len(scripts) == 1, "Scripts returned should be 1"
-    dkr_content = (pathlib.Path(scripts[0]) / "Dockerfile").read_text()
+    dkr_content = (pathlib.Path(scripts[0]) / "Dockerfile").read_text(encoding="utf-8")
     assert "FROM quay.io/vauxoo/myproject:custom-tag" in dkr_content
 
 
@@ -184,7 +184,7 @@ def test_main_no_clone(tmp_path, monkeypatch):
     ]
     scripts = cli_main(return_result=True)
     assert len(scripts) == 1, "Scripts returned should be 1"
-    dkr_content = (pathlib.Path(scripts[0]) / "Dockerfile").read_text()
+    dkr_content = (pathlib.Path(scripts[0]) / "Dockerfile").read_text(encoding="utf-8")
     assert "FROM quay.io/vauxoo/myproject:myproject-16.0-local_f" in dkr_content
 
 
@@ -226,7 +226,7 @@ def test_build_sh_pip_without_sudo():
     build_sh = pathlib.Path(__file__).resolve().parent.parent / "src" / "travis2docker" / "templates" / "build.sh"
     sudo_pip_lines = [
         line.strip()
-        for line in build_sh.read_text().splitlines()
+        for line in build_sh.read_text(encoding="utf-8").splitlines()
         if not line.strip().startswith("#") and re.search(r"\bsudo\b.*\bpip3?\b", line)
     ]
     assert not sudo_pip_lines, "pip called through sudo in build.sh: %s" % sudo_pip_lines
