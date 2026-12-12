@@ -116,7 +116,7 @@ class Travis2Docker:
     def compute_build_scripts(self):
         build_path = self.curr_work_path / "10-build.sh"
         run_path = self.curr_work_path / "20-run.sh"
-        with build_path.open("w") as f_build, run_path.open("w") as f_run:
+        with build_path.open("w", encoding="utf-8") as f_build, run_path.open("w", encoding="utf-8") as f_run:
             build_content = self.build_template.render(
                 image=self.new_image, dirname_dockerfile=self.curr_work_path, **self.build_extra_params
             ).strip("\n ")
@@ -142,7 +142,7 @@ class Travis2Docker:
             "vscode": self.vscode,
         }
         kwargs.update(self.os_kwargs)
-        with curr_dockerfile.open("w") as f_dockerfile:
+        with curr_dockerfile.open("w", encoding="utf-8") as f_dockerfile:
             dockerfile_content = self.dockerfile_template.render(kwargs).strip("\n ")
             f_dockerfile.write(dockerfile_content)
         if self.vscode:
@@ -159,7 +159,7 @@ class Travis2Docker:
         devcontainer_content = self.jinja_env.get_template("devcontainer.json.jinja").render(
             image=self.new_image, name=name, **self.os_kwargs
         )
-        (self.curr_work_path / ".devcontainer.json").write_text(devcontainer_content)
+        (self.curr_work_path / ".devcontainer.json").write_text(devcontainer_content, encoding="utf-8")
 
     def copy_path(self, path):
         """:param paths list: List of paths to copy"""
