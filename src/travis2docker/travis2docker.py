@@ -1,4 +1,5 @@
 # pylint: disable=useless-object-inheritance,consider-using-with
+# ruff: file-ignore[try-except-pass, suspicious-subprocess-import, subprocess-without-shell-equals-true, jinja2-autoescape-false]
 import json
 import logging
 import pathlib

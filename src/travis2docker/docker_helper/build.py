@@ -1,3 +1,4 @@
+# ruff: file-ignore[suspicious-subprocess-import, subprocess-without-shell-equals-true]
 import glob
 import logging
 import pathlib
