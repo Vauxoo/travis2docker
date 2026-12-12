@@ -155,7 +155,7 @@ class Travis2Docker:
         """Generate a .devcontainer.json so VS Code offers reopening the generated
         image as a Development Container"""
         name = self.os_kwargs.get("repo_project") or self.variables_sh_data.get("main_app", "odoo")
-        devcontainer_content = self.jinja_env.get_template("devcontainer.json").render(
+        devcontainer_content = self.jinja_env.get_template("devcontainer.json.jinja").render(
             image=self.new_image, name=name, **self.os_kwargs
         )
         (self.curr_work_path / ".devcontainer.json").write_text(devcontainer_content)
