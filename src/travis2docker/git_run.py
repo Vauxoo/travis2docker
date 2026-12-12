@@ -1,4 +1,4 @@
-# pylint: disable=useless-object-inheritance,except-pass
+# ruff: disable[useless-object-inheritance, try-except-pass]
 # ruff: file-ignore[try-except-pass, suspicious-subprocess-import, subprocess-without-shell-equals-true, start-process-with-partial-path]
 
 import contextlib

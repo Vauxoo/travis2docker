@@ -1,5 +1,7 @@
-# pylint: disable=useless-object-inheritance,consider-using-with
+# pylint: disable=consider-using-with
+# ruff: disable[useless-object-inheritance]
 # ruff: file-ignore[try-except-pass, suspicious-subprocess-import, subprocess-without-shell-equals-true, jinja2-autoescape-false]
+import contextlib
 import json
 import logging
 import pathlib
@@ -51,12 +53,10 @@ class Travis2Docker:
         server into the image, or "latest" if there is no "code" binary available"""
         code_bin = shutil.which("code")
         if code_bin:
-            try:
+            with contextlib.suppress(subprocess.CalledProcessError, OSError):
                 lines = subprocess.check_output([code_bin, "--version"]).decode("UTF-8").splitlines()
                 if len(lines) >= 2 and lines[1].strip():
                     return "commit:%s" % lines[1].strip()
-            except (subprocess.CalledProcessError, OSError):
-                pass
         return "latest"
 
     def __init__(
