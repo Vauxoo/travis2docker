@@ -1,4 +1,7 @@
-# pylint: disable=useless-object-inheritance,consider-using-with
+# pylint: disable=consider-using-with
+# ruff: disable[useless-object-inheritance]
+# ruff: file-ignore[try-except-pass, suspicious-subprocess-import, subprocess-without-shell-equals-true, jinja2-autoescape-false]
+import contextlib
 import json
 import logging
 import pathlib
@@ -50,12 +53,10 @@ class Travis2Docker:
         server into the image, or "latest" if there is no "code" binary available"""
         code_bin = shutil.which("code")
         if code_bin:
-            try:
+            with contextlib.suppress(subprocess.CalledProcessError, OSError):
                 lines = subprocess.check_output([code_bin, "--version"]).decode("UTF-8").splitlines()
                 if len(lines) >= 2 and lines[1].strip():
                     return "commit:%s" % lines[1].strip()
-            except (subprocess.CalledProcessError, OSError):
-                pass
         return "latest"
 
     def __init__(
@@ -115,7 +116,7 @@ class Travis2Docker:
     def compute_build_scripts(self):
         build_path = self.curr_work_path / "10-build.sh"
         run_path = self.curr_work_path / "20-run.sh"
-        with build_path.open("w") as f_build, run_path.open("w") as f_run:
+        with build_path.open("w", encoding="utf-8") as f_build, run_path.open("w", encoding="utf-8") as f_run:
             build_content = self.build_template.render(
                 image=self.new_image, dirname_dockerfile=self.curr_work_path, **self.build_extra_params
             ).strip("\n ")
@@ -141,7 +142,7 @@ class Travis2Docker:
             "vscode": self.vscode,
         }
         kwargs.update(self.os_kwargs)
-        with curr_dockerfile.open("w") as f_dockerfile:
+        with curr_dockerfile.open("w", encoding="utf-8") as f_dockerfile:
             dockerfile_content = self.dockerfile_template.render(kwargs).strip("\n ")
             f_dockerfile.write(dockerfile_content)
         if self.vscode:
@@ -155,10 +156,10 @@ class Travis2Docker:
         """Generate a .devcontainer.json so VS Code offers reopening the generated
         image as a Development Container"""
         name = self.os_kwargs.get("repo_project") or self.variables_sh_data.get("main_app", "odoo")
-        devcontainer_content = self.jinja_env.get_template("devcontainer.json").render(
+        devcontainer_content = self.jinja_env.get_template("devcontainer.json.jinja").render(
             image=self.new_image, name=name, **self.os_kwargs
         )
-        (self.curr_work_path / ".devcontainer.json").write_text(devcontainer_content)
+        (self.curr_work_path / ".devcontainer.json").write_text(devcontainer_content, encoding="utf-8")
 
     def copy_path(self, path):
         """:param paths list: List of paths to copy"""

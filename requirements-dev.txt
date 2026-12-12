@@ -1,5 +1,5 @@
 build
-bump2version
+bump-my-version
 pbr  # only to generate changelog based on git commits
 pip>=19.1.1
 setuptools >=42
